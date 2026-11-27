@@ -15,6 +15,22 @@ test('documented own evidence remains ready for human review, but never authoris
   assert.equal(result.pilotApproved,false);
 });
 
+test('inherited top-level receipt maps cannot satisfy the evidence review', () => {
+  const evidence = fullRecord();
+  for (const [key, missing] of [
+    ['publicTables', 'missingPublicTables'],
+    ['domains', 'missingDomains'],
+    ['controls', 'missingControls']
+  ]) {
+    const {[key]: inherited, ...own} = evidence;
+    const pack = Object.assign(Object.create({[key]: inherited}), own);
+    const result = assessDataExitEvidence(pack);
+    assert.equal(result.readyForHumanReview, false, key);
+    assert.deepEqual(result[missing], Object.keys(inherited), key);
+    assert.equal(result.pilotApproved, false);
+  }
+});
+
 test('inherited table receipts cannot satisfy a complete human review', () => {
   const pack=fullRecord();
   const inherited=Object.create(pack.publicTables);
