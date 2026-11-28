@@ -22,7 +22,7 @@ async function main(){
    page.on('pageerror',e=>errors.push(e.message));
    await page.route('**/*',route=>{
     const req=route.request(),u=new URL(req.url());
-    if(u.hostname==='cdn.jsdelivr.net'&&u.pathname.includes('supabase-js'))return route.fulfill({status:200,contentType:'text/javascript',body:sdk});
+    if(u.pathname==='/assets/colzo-supabase.js')return route.fulfill({status:200,contentType:'text/javascript',body:sdk});
     if(u.hostname!=='127.0.0.1'){errors.push('Unexpected external destination');return route.abort();}
     if(!u.pathname.startsWith('/api/'))return route.continue();
     if(req.method()!=='GET'){writes.push(u.pathname);return route.fulfill({status:403,contentType:'application/json',body:'{"error":"Read-only fixture"}'});}

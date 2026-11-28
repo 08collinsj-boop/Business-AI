@@ -14,7 +14,7 @@ async function main(){await sleep(600);const browser=await chromium.launch({head
  const nextVersion=()=>new Date(Date.parse('2026-10-14T10:00:00Z')+(++versionTick)*1000).toISOString();
  page.on('pageerror',e=>errors.push(e.stack||e.message));
  page.on('request',r=>{const host=new URL(r.url()).hostname;if(!['127.0.0.1','cdn.jsdelivr.net'].includes(host))errors.push('Unexpected external request '+host)});
- await page.route('**/supabase-js@2*',r=>r.fulfill({status:200,contentType:'application/javascript',body:sdk}));
+ await page.route('**/assets/colzo-supabase.js',r=>r.fulfill({status:200,contentType:'application/javascript',body:sdk}));
  await page.route('**/api/public-config',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({frontendAuthEnabled:true,supabaseUrl:'https://fixture.invalid',supabaseAnonKey:'fixture'})}));
  await page.route('**/api/colzo-records*',async route=>{
   const req=route.request(),url=new URL(req.url()),resource=url.searchParams.get('resource'),id=url.searchParams.get('id'),method=req.method(),body=['POST','PATCH'].includes(method)?req.postDataJSON():null;

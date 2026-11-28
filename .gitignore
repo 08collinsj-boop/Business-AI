@@ -6,5 +6,6 @@ supabase/.temp/
 node_modules/
 assets/colzo-react.js
 assets/colzo-react.js.LEGAL.txt
+assets/colzo-supabase.js
 .colzo-test-build/
 public/

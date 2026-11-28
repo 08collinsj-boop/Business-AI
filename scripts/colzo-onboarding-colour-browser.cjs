@@ -15,7 +15,7 @@ const sdk='window.supabase={createClient(){return {auth:{getSession:async()=>({d
  try{
   for(const [width,height] of [[375,812],[390,844],[1366,768]]){
    const page=await browser.newPage({viewport:{width,height},isMobile:width<600,hasTouch:width<600,serviceWorkers:'block'});
-   await page.route('**/supabase-js@2*',route=>route.fulfill({status:200,contentType:'application/javascript',body:sdk}));
+   await page.route('**/assets/colzo-supabase.js',route=>route.fulfill({status:200,contentType:'application/javascript',body:sdk}));
    await page.route('**/api/public-config',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({frontendAuthEnabled:true,supabaseUrl:'https://fixture.invalid',supabaseAnonKey:'synthetic-only'})}));
    await page.route('**/api/**',route=>new URL(route.request().url()).pathname==='/api/public-config'?route.fallback():route.fulfill({status:401,contentType:'application/json',body:'{"error":"Synthetic fixture only"}'}));
    await page.goto(base+'/',{waitUntil:'domcontentloaded'});

@@ -24,7 +24,7 @@ const updates=[];
    page.on('pageerror',e=>errors.push(e.message));
    page.on('request',r=>{const host=new URL(r.url()).hostname;if(!['127.0.0.1','cdn.jsdelivr.net'].includes(host))errors.push('Unexpected host '+host)});
    const sdk='window.supabase={createClient(){return {auth:{getSession:async()=>({data:{session:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}}}}';
-   await page.route('**/supabase-js@2*',r=>r.fulfill({status:200,contentType:'application/javascript',body:sdk}));
+   await page.route('**/assets/colzo-supabase.js',r=>r.fulfill({status:200,contentType:'application/javascript',body:sdk}));
    await page.route('**/api/public-config',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({frontendAuthEnabled:true,supabaseUrl:'https://fake-fixture.invalid',supabaseAnonKey:'fake-only'})}));
    await page.route('**/api/colzo-records*',async r=>{
     const u=new URL(r.request().url());const res=u.searchParams.get('resource');

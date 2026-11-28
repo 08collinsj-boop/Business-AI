@@ -15,7 +15,7 @@ async function main(){await sleep(600);const browser=await chromium.launch({head
   const ctx=await browser.newContext({viewport:{width:w,height:h},isMobile:w<500,hasTouch:w<500});const page=await ctx.newPage();
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   page.on('request',r=>{const host=new URL(r.url()).hostname;if(!['127.0.0.1','cdn.jsdelivr.net'].includes(host))errors.push('External request '+host)});
-  await page.route('**/supabase-js@2*',r=>r.fulfill({status:200,contentType:'application/javascript',body:sdk}));
+  await page.route('**/assets/colzo-supabase.js',r=>r.fulfill({status:200,contentType:'application/javascript',body:sdk}));
   await page.route('**/api/public-config',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({frontendAuthEnabled:false})}));
   await page.route('**/api/**',r=>r.fulfill({status:401,contentType:'application/json',body:'{"error":"fixture only"}'}));
   await page.goto(base+'/',{waitUntil:'networkidle'});

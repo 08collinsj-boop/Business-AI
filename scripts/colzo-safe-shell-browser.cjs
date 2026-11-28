@@ -16,7 +16,7 @@ async function main(){
    const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:1,isMobile:w<500,hasTouch:w<500});
    const page=await ctx.newPage(),unexpected=[];
    page.on('request',request=>{const host=new URL(request.url()).hostname;if(host!=='127.0.0.1'&&host!=='cdn.jsdelivr.net')unexpected.push(`Unexpected destination: ${host}`)});
-   await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',r=>r.fulfill({status:200,contentType:'application/javascript',body:fakeSupabase}));
+   await page.route('**/assets/colzo-supabase.js',r=>r.fulfill({status:200,contentType:'application/javascript',body:fakeSupabase}));
    await page.route('**/api/public-config',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(publicConfig)}));
    await page.route('**/api/**',r=>r.fulfill({status:401,contentType:'application/json',body:'{"error":"Unauthorised fixture"}'}));
    await page.goto(origin+'/',{waitUntil:'networkidle'});

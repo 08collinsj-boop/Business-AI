@@ -17,7 +17,7 @@ async function main(){await sleep(550);const browser=await chromium.launch({head
   const db={bookings:[{id:21,title:'Customer survey',status:'confirmed',customer_name:'Test User',starts_at:'2026-10-16T09:00:00.000Z',ends_at:'2026-10-16T10:00:00.000Z',location:'Fixture Road',notes:'Test only',lead_id:null}],actions:[{id:31,title:'Call customer',status:'pending',action_type:'call_customer',priority:'high',due_at:'2026-10-18T11:00:00.000Z',description:'Review sample request',lead_id:null}],settings:{business_name:'Fixture Works'}};
   page.on('pageerror',e=>errors.push(e.stack||e.message));
   page.on('request',r=>{const host=new URL(r.url()).hostname;if(!['127.0.0.1','cdn.jsdelivr.net'].includes(host))errors.push('Unexpected external request '+host)});
-  await page.route('**/supabase-js@2*',r=>r.fulfill({status:200,contentType:'application/javascript',body:sdk}));
+  await page.route('**/assets/colzo-supabase.js',r=>r.fulfill({status:200,contentType:'application/javascript',body:sdk}));
   await page.route('**/api/public-config',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({frontendAuthEnabled:true,supabaseUrl:'https://fixture.invalid',supabaseAnonKey:'public-fixture'})}));
   await page.route('**/api/colzo-records*',async route=>{
     const url=new URL(route.request().url()),resource=url.searchParams.get('resource');

@@ -30,7 +30,7 @@ async function run(){await sleep(500);const browser=await chromium.launch({headl
   const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const page=await context.newPage();const errors=[];
   page.on('pageerror',e=>errors.push(e.stack||e.message));
   page.on('request',r=>{const hostname=new URL(r.url()).hostname;if(!['127.0.0.1','cdn.jsdelivr.net'].includes(hostname))errors.push('unexpected '+hostname)});
-  await page.route('**/supabase-js@2*',r=>r.fulfill({status:200,contentType:'application/javascript',body:fakeSdk}));
+  await page.route('**/assets/colzo-supabase.js',r=>r.fulfill({status:200,contentType:'application/javascript',body:fakeSdk}));
   await page.route('**/api/**',r=>r.fulfill({status:401,contentType:'application/json',body:'{"error":"Fixture only"}'}));
   await page.route('**/api/public-config',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({frontendAuthEnabled:true,supabaseUrl:'https://fixture.supabase.co',supabaseAnonKey:'public-fixture-not-real',colzoPasskeysEnabled:enabled})}));
   await page.goto(origin+'/',{waitUntil:'networkidle'});

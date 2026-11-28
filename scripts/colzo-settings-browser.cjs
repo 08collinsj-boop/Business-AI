@@ -16,7 +16,7 @@ async function main(){await sleep(650);const browser=await chromium.launch({head
   const context=await browser.newContext({viewport:{width,height},isMobile:width<500,hasTouch:width<500});const page=await context.newPage();const errors=[],requests=[];
   page.on('pageerror',e=>errors.push(e.stack||e.message));
   page.on('request',r=>{const h=new URL(r.url()).hostname;if(!['127.0.0.1','cdn.jsdelivr.net'].includes(h))errors.push('External request '+h)});
-  await page.route('**/supabase-js@2*',r=>r.fulfill({status:200,contentType:'application/javascript',body:sdk}));
+  await page.route('**/assets/colzo-supabase.js',r=>r.fulfill({status:200,contentType:'application/javascript',body:sdk}));
   await page.route('**/api/public-config',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({frontendAuthEnabled:true,supabaseUrl:'https://synthetic-qa.invalid',supabaseAnonKey:'mock-public'})}));
   const dbSettings={business_name:'Fixture Electrical',business_type:'Electrician',phone:'01642111222',email:'fixture@example.invalid',address:'Fixture Lane'};
   await page.route('**/api/settings',async route=>{const req=route.request();requests.push({path:'/api/settings',method:req.method(),body:req.postDataJSON?.()});if(req.method()==='PATCH')Object.assign(dbSettings,req.postDataJSON?.()||{});await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(dbSettings)})});

@@ -17,7 +17,7 @@ async function main(){await sleep(550);const browser=await chromium.launch({head
   const page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.stack||e.message));
   page.on('request',r=>{const host=new URL(r.url()).hostname;if(!['127.0.0.1','cdn.jsdelivr.net'].includes(host))errors.push(`Unexpected request ${host}`)});
-  await page.route('**/supabase-js@2*',r=>r.fulfill({status:200,contentType:'application/javascript',body:sdk}));
+  await page.route('**/assets/colzo-supabase.js',r=>r.fulfill({status:200,contentType:'application/javascript',body:sdk}));
   await page.route('**/colzo-backend/public-config',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({frontendAuthEnabled:true,supabaseUrl:'https://fake-qa.supabase.invalid',supabaseAnonKey:'public-test-key'})}));
   await page.route('**/api/colzo-records*',async route=>{
     const resource=new URL(route.request().url()).searchParams.get('resource');
