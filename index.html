@@ -4063,10 +4063,12 @@ async function bootstrapAuthSession(session){
 }
 
 async function initializeAuthentication(){
+let startupCode='AUTH_CONFIG_REQUEST';
 try{
 const response=await window.colzoBackendFetch('/api/public-config');
 if(response.status===404){setAuthView('auth-ready');return false;}
-if(!response.ok)throw new Error('Authentication is temporarily unavailable.');
+if(!response.ok){startupCode=Number.isInteger(response.status)&&response.status>=100&&response.status<=599?'AUTH_CONFIG_HTTP_'+response.status:'AUTH_CONFIG_HTTP';throw new Error('Authentication is temporarily unavailable.');}
+startupCode='AUTH_CONFIG_INVALID';
 const config=await response.json();
 const pilotFree=Boolean(config?.pilotFreeAccess);
 const approvalOnly=config?.pilotAccess?.approvalRequired===true;
@@ -4109,7 +4111,11 @@ if(onboardingPilotHint&&selfService)onboardingPilotHint.textContent='Your free 1
 if(onboardingPilotHint&&pilotFree)onboardingPilotHint.textContent='Free Pilot access includes Starter and AI Marketing at no charge. No plan, paid trial or checkout is required during testing.';
 document.documentElement.classList.toggle('pilot-free-access',pilotFree);
 if(!config?.frontendAuthEnabled){setAuthView('auth-ready');return false;}
-if(!window.supabase?.createClient||!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('Authentication is temporarily unavailable.');
+startupCode='AUTH_CONFIG_FIELDS';
+if(!config.supabaseUrl||!config.supabaseAnonKey)throw new Error('Authentication is temporarily unavailable.');
+startupCode='AUTH_SDK_UNAVAILABLE';
+if(!window.supabase?.createClient)throw new Error('Authentication is temporarily unavailable.');
+startupCode='AUTH_SDK_INIT';
 frontendAuthEnabled=true;
 passwordRecoveryActive=passwordRecoveryIntentFromLocation();
 // Vercel Authentication on this isolated Preview can interfere with
@@ -4134,11 +4140,13 @@ if(event!=='SIGNED_IN'&&event!=='SIGNED_OUT')return;
 if(event==='SIGNED_OUT'){clearPrivateState();setAppLoading(false);setAuthView('auth-required');}
 window.setTimeout(()=>{bootstrapAuthSession(event==='SIGNED_OUT'?null:nextSession).catch(()=>{});},0);
 });
+startupCode='AUTH_SESSION_STARTUP';
 const {data:{session}}=await supabaseClient.auth.getSession();
 if(passwordRecoveryActive){setAppLoading(false);setAuthView('auth-required');setAuthenticationMode('recovery',session?'':'This reset link is invalid or expired. Request a fresh reset link.');return true;}
+startupCode='AUTH_SESSION_BOOTSTRAP';
 await bootstrapAuthSession(session);
 return true;
-}catch(error){frontendAuthEnabled=true;setAppLoading(false);setAuthView('auth-required','Authentication is temporarily unavailable.');return true;}
+}catch(error){frontendAuthEnabled=true;setAppLoading(false);setAuthView('auth-required','Authentication is temporarily unavailable. ('+startupCode+')');return true;}
 }
 
 $('loginForm').addEventListener('submit',async event=>{
