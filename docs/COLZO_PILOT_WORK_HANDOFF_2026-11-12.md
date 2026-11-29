@@ -135,3 +135,12 @@ Continue from PR #77's current head and this document. Do not create another spe
 - The native ClickUp task page now uses the existing leave-with-unsaved-changes dialog for list paging, task selection, switching to task creation, refreshing, workspace switching, reconnect and disconnect.
 - When provider access is revoked/unavailable, an owner/admin can still choose either reconnect or Colzo-side credential disconnect without exposing prior task data.
 - Automated source-contract tests cover these routes. Genuine touch, keyboard and screen-reader testing remains in the authenticated Work acceptance phase.
+
+## 29 November 2026 — configuration correction and recovery preflight
+
+- Draft PR #85 preserves eight root and seven site deployment restrictions, including the role-provisioning branch that was lost by ordinary JSON parsing. Node 24.22.3 with an engine-strict install passed 1,999 tests and verified 475 JavaScript files. Both linked Vercel projects use Node 24.x and require SSO on their Preview URLs. Their project-level ignore commands cover two different branch names. The scoped application flags are therefore still necessary.
+- The exact protected Development Preview at a5dc0e40d remains READY and shows the standard Colzo sign-in form. Prior evidence of genuine owner MFA, independent revocation and reload denial stands. Natural expiry, refresh lifecycle, immediate clearing, raw revoked-token rejection, two granted tenant workspaces and the full Owner/Admin/Member matrix remain open. No privileged change was made.
+- A private 0700 PostgreSQL 17.6 directory ran a standalone read-only SQL preflight with no listener. This environment denied the Unix-domain socket needed for the full service stack. No Development data, Auth factors, Storage bytes or encryption keys were transferred. A separate complete restore and successful use of recovered Auth/MFA, Storage and encryption keys remain prerequisites for the authorised operator grant.
+- Draft website PR #84 records the 16 HTML files and the separate build/test changes. The hosted original omitted pricing and returned 404. The corrected exact hosted candidate served the pricing route, sandbox tiers, contact and pilot pages and the legal centre. Website baseline failures, final public SEO and device acceptance still block release.
+
+External pilot remains NO-GO. No Production, billing, provider or Allium outreach action.
