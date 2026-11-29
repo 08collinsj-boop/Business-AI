@@ -52,6 +52,14 @@ The metadata reviewer compares the canonical public table and ownership pairs an
 
 An intentional change to either canonical declaration requires explicit approval of the exact scope or field diff before the corresponding fingerprint is updated. Record the reviewer, approval reference and approved commit in the PR. Review ownership and the sensitivity and entitlement of each changed field alongside the existing deferred classification. Keep the source change and fingerprint change together for review. Leave a mismatch failing closed while approval is pending. Updating the fingerprint does not authorise real data return, deletion or pilot use.
 
+## 29 November 2026 — exact-head CI and Development schema reconciliation
+
+GitHub Actions [Pilot Verification run 46212250693](https://github.com/08collinsj-boop/Business-AI/actions/runs/46212250693) completed successfully at source commit `7bb0725d3cee7e7bdd79a57b2d4b40e0edd2a4db`. The full suite passed **2,009 tests**, with zero failures or skips. Source verification covered **474 JavaScript files**. The isolated PostgreSQL booking, signup/capacity, ClickUp restore and assignment checks passed. All six synthetic Chromium suites passed, including authentication and MFA fixtures.
+
+Separately reconciled that exact commit with the live Development PostgreSQL catalog using read-only metadata. All **53** public tables match the inventory and have RLS enabled. The **47** business-ID-scoped tables all have a `business_id` column, and the six special-scope tables match the declared table inventory. All **390** selected fields and all **40** ordered primary-key definitions match the Development catalog. This check examined schema and key definitions only.
+
+The test restore used synthetic records. Genuine two-tenant access, session expiry and revocation, independent Development recovery and full data return remain open. Keep the draft exporter and deletion controls gated. External pilot remains **NO-GO**. This handoff entry changes documentation only.
+
 ## Remaining data-return / deletion blockers
 
 1. Confirm an actual controller instruction, identity/address/privacy/DPA decisions, lawful retention holds, operator and independent reviewer.
