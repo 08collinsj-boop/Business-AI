@@ -40,6 +40,16 @@
 
 Recovery references checked on 29 November: [Free project allowance](https://supabase.com/docs/guides/platform/billing-on-supabase), [logical backup and restore including Vault key transfer](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore), [self-hosted recovery prerequisites](https://supabase.com/docs/guides/self-hosting/restore-from-platform), [paid clone constraints](https://supabase.com/docs/guides/platform/clone-project).
 
+
+### Live owner MFA and independent session revocation — 29 November
+
+- Secure browser credential entry completed sign-in to `business-lo7us8g8k-buisness-ai1.vercel.app`. A separate secure authenticator request completed genuine MFA. The actual owner workspace opened and Account security displayed **MFA verified**. Fictional M-104 was visible. No password, MFA code, access token or refresh token was read into the evidence record.
+- Independently identified exactly one newly created AAL2 session for the owner of the fictional Allium workspace. Executed a narrowly scoped Development transaction to revoke that session by deleting its session row. The transaction asserted a unique authorised target and an active precondition, then checked the session-active RPC became false and the session's refresh records were removed through the existing cascade. A separate query confirmed zero remaining rows for that session. No user, MFA factor, membership, tenant grant or business record was changed.
+- After revocation, the browser retained its rendered enquiry list during navigation and the immediate Refresh observation. A subsequent full reload returned to the Colzo sign-in screen. A read-only DOM check then showed **zero owner-workspace child nodes**, no visible M-104 text and a visible login form. This verifies sign-in is required on reload after independent revocation. Immediate clearing timing and raw replay of a retained unexpired bearer were not established.
+- Natural JWT expiry remains open. The now-revoked session was deliberately terminated before its one-hour access lifetime, so this cannot count as a natural expiry observation. A new legitimate QA session plus private token-safe instrumentation is needed to distinguish elapsed JWT expiry, successful refresh and failed refresh.
+- Vercel runtime log retrieval for this deployment returned no records for the inspected window. It supplies no HTTP status or replay-denial proof. Preserve the completed limited live database session-binding checks and the earlier synthetic tests.
+- The browser is currently at sign-in. Two-tenant tests and operator SET remain recovery-gated. Recovery requires a trusted compatible restore destination, private database export execution/credentials and secure Storage/root-key transfer. The hosted Free-project route remains a candidate. No complete recovery receipt exists.
+
 ### Resume order
 
 1. Use a private, authorised, no-cost isolated Supabase restore target and Development recovery materials via the [restorable backup gate](COLZO_DEVELOPMENT_RESTORABLE_BACKUP_GATE_2026-11-12.md). Verify database records, real sign-in with restored MFA, Storage object byte checksums and a Vault decryption check. Record redacted results and keep archives and keys outside the repository.
