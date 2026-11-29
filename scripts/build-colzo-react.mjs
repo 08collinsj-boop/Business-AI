@@ -27,7 +27,7 @@ if (siteProject && isVercelBuild) {
   // Preserve the standalone free-pilot interest deep link.
   await cp('site/pilot', out + '/pilot', { recursive: true });
   // Preserve legacy search and contact routes so a rebrand never breaks indexed links.
-  for (const route of ['about', 'contact', 'resources', 'ai-receptionist', 'ai-for-trades',
+  for (const route of ['about', 'contact', 'pricing', 'resources', 'ai-receptionist', 'ai-for-trades',
     'teesside', 'small-business-ai', 'ai-marketing', 'ai-marketing-small-business',
     'customer-enquiry-management', 'how-to-use']) {
     await cp('site/' + route, out + '/' + route, { recursive: true });
