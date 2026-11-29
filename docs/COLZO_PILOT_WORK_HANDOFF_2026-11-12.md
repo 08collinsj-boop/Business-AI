@@ -7,6 +7,29 @@
 **Approved development database reference:** `mvwseobgkexzpmmkgcxe`; no Production changes.
 **Current external pilot:** **NO-GO** until real authentication, ClickUp, security and operational acceptance all pass.
 
+## 29 November 2026 — Development security and operational acceptance
+
+**External pilot NO-GO.** This update covers Business-AI-Dev and the protected Development Preview previously verified READY at `a5dc0e40d01fbf0c269e4006a5ac4935bcbc3653`. The earlier owner-MFA and fictional native workflow result is preserved. The checks below were read-only. No fresh authenticated workspace test or full regression run is claimed.
+
+| Area | Result | Evidence |
+| --- | --- | --- |
+| Two tenants and cross-tenant read/write denial | Blocked | All three existing QA aliases have verified TOTP. QA1 has one owner membership outside the fictional Allium case tenant and no active workspace grant. QA2 and QA3 have no memberships. No two usable authenticated QA workspaces were established. Prior Data API fixtures do not establish acceptance for these browser identities. |
+| Leaked-password protection | Investigated | The live Auth setting `password_hibp_enabled` is false. The organisation is on the Free tier. Supabase documents this control as Pro and above. No upgrade or configuration change. |
+| RLS without a policy | Investigated | The advisory groups six tables. RLS is enabled, policy count is zero and neither `anon` nor `authenticated` has direct table SELECT, INSERT, UPDATE or DELETE privileges on `colzo_pilot_private.audit`, `colzo_pilot_private.invitations`, `public.colzo_pilot_access`, `public.customer_complaints`, `public.pilot_free_access_config` or `public.platform_incident_controls`. These observations cover direct table access, not all server-mediated paths. No policies were added. |
+| Operator SET ROLE | Recovery-gated | The existing grant from `supabase_admin` to `postgres` has ADMIN=true, INHERIT=false, SET=false. PostgreSQL reports no effective SET path. The operator role cannot log in, bypass RLS, or create roles or databases. The private invite acceptance function is executable by the operator, with execution denied to the two browser roles. The previously approved SET-only change remains conditional on independently verified recovery. |
+| Sessions | Configuration verified, live test open | Access JWT lifetime is 3,600 seconds. Hosted time-box and inactivity settings are both zero. Single-session enforcement is off. A live test needs a genuine QA session and separate verification of elapsed JWT expiry, refresh behaviour and independently initiated revocation. A refreshed session and an expired access JWT are different results. |
+| Independent recovery | Blocked | The managed backup list is empty. The live source catalog reports 61 migration entries, 53 RLS-enabled public tables, Auth session and refresh catalogs, Vault catalog presence, two private Storage buckets and 12 Storage object metadata rows. No eligible archive or successful independent restore receipt was located in the available sources. No source database export or separate restore of data, Auth and genuine MFA, Storage bytes or Vault decryption was executed. |
+
+### Resume order
+
+1. Use a private, authorised, no-cost isolated Supabase restore target and Development recovery materials via the [restorable backup gate](COLZO_DEVELOPMENT_RESTORABLE_BACKUP_GATE_2026-11-12.md). Verify database records, real sign-in with restored MFA, Storage object byte checksums and a Vault decryption check. Record redacted results and keep archives and keys outside the repository.
+2. Revalidate the Development operator ACL and apply only the approved SET option after recovery passes. Verify INHERIT remains false and the audited QA3 Member invitation results in exactly the approved membership. Use the existing access-control path to establish a separately authorised fictional second workspace.
+3. Sign into both fictional workspaces with genuine MFA. Prove each QA identity can use its own scoped fixtures, then verify cross-tenant reads and edits are denied in both directions and each fixture is unchanged from its authorised workspace. For sessions, observe expiry under the configured clock and verify independent revocation with separate QA sessions. Document access-token behaviour and refresh-token behaviour separately.
+
+References: [Supabase password security](https://supabase.com/docs/guides/auth/password-security), [Supabase sessions](https://supabase.com/docs/guides/auth/sessions), [Supabase backups](https://supabase.com/docs/guides/platform/backups), [PostgreSQL 17 role grants](https://www.postgresql.org/docs/17/sql-grant.html).
+
+---
+
 ## 1. Work completed without Work
 
 - Reused the actual native Colzo desktop shell rather than creating a separate demo.
