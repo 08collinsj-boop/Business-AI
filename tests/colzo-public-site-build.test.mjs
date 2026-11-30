@@ -36,12 +36,24 @@ for (const environment of ['preview', 'production']) for (const appTarget of [''
       for(const page of ['index.html','marketing.html','site/index.html']) assert.equal(readFileSync(join(dir,'site/public',page),'utf8'),html);
     } else if (environment === 'preview') {
       const removeRobots = (page) => page.replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi, '');
-      assert.equal(removeRobots(html), removeRobots(sourceHtml));
+      const withoutAppLinks = page => page.replace(/\s(?:href="https:\/\/app\.getbusiness-ai\.com[^"]*"|aria-disabled="true")/g, '');
+      assert.equal(withoutAppLinks(removeRobots(html)), withoutAppLinks(removeRobots(sourceHtml)));
     } else {
       assert.equal(html, sourceHtml);
+      for (const [page, route] of [['index.html', '/'], ['contact/index.html', '/contact/'], ['pilot/index.html', '/pilot/'], ['pricing/index.html', '/pricing/']]) {
+        const content = readFileSync(join(dir, 'site/public', page), 'utf8');
+        assert.ok(content.includes('<link rel="canonical" href="https://getbusiness-ai.com' + route + '">'));
+        assert.doesNotMatch(content, /<meta[^>]+noindex/i);
+      }
     }
     if (environment === 'preview') {
       assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+      for (const page of ['index.html', 'marketing.html', 'site/index.html', 'contact/index.html', 'pilot/index.html']) {
+        const content = readFileSync(join(dir, 'site/public', page), 'utf8');
+        assert.doesNotMatch(content, /href="https:\/\/app\.getbusiness-ai\.com\//);
+        if (appTarget) assert.match(content, /href="https:\/\/colzo-app-synthetic\.vercel\.app\//);
+        else if (page === 'index.html') assert.match(content, /data-colzo-app-path="\/customer\/account" aria-disabled="true"/);
+      }
       assert.equal(readFileSync(join(dir, 'site/public/robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
       for (const page of ['ai-receptionist/index.html', 'resources/ai-lead-capture-trades/index.html', 'pilot/index.html', 'pricing/index.html']) {
         const content = readFileSync(join(dir, 'site/public', page), 'utf8');
