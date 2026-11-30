@@ -25,25 +25,42 @@ for (const environment of ['preview', 'production']) for (const appTarget of [''
     assert.equal(res.status, 0, res.stderr);
     for (const file of ['index.html', 'marketing.html', 'site/site.css', 'site/site.js',
       'assets/colzo-public-site.css', 'assets/colzo-public-site.js', 'assets/colzo-surfaces.css', 'assets/colzo-customer-stitch.css',
-      'assets/icons/colzo-mark.svg', 'site/media/workshop-pexels.jpg', 'pilot/index.html', 'contact/index.html', 'legal/privacy.html']) {
+      'assets/icons/colzo-mark.svg', 'site/media/workshop-pexels.jpg', 'pilot/index.html', 'contact/index.html', 'pricing/index.html', 'legal/privacy.html']) {
       assert.ok(existsSync(join(dir, 'site', 'public', file)), file);
     }
     assert.equal(existsSync(join(dir, 'public')), false, 'output must be under site root');
     const html=readFileSync(join(dir, 'site/public/index.html'), 'utf8');
+    const sourceHtml = readFileSync('site/index.html', 'utf8');
     if(appTarget && environment === 'preview') {
       assert.ok(html.includes('<meta name="colzo-app-preview-url" content="'+appTarget+'">'));
       for(const page of ['index.html','marketing.html','site/index.html']) assert.equal(readFileSync(join(dir,'site/public',page),'utf8'),html);
-    } else assert.equal(html.replace('<meta name="robots" content="noindex, nofollow">', ''),readFileSync('site/index.html','utf8'));
+    } else if (environment === 'preview') {
+      const removeRobots = (page) => page.replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi, '');
+      const withoutAppLinks = page => page.replace(/\s(?:href="https:\/\/app\.getbusiness-ai\.com[^"]*"|aria-disabled="true")/g, '');
+      assert.equal(withoutAppLinks(removeRobots(html)), withoutAppLinks(removeRobots(sourceHtml)));
+    } else {
+      assert.equal(html, sourceHtml);
+      for (const [page, route] of [['index.html', '/'], ['contact/index.html', '/contact/'], ['pilot/index.html', '/pilot/'], ['pricing/index.html', '/pricing/']]) {
+        const content = readFileSync(join(dir, 'site/public', page), 'utf8');
+        assert.ok(content.includes('<link rel="canonical" href="https://getbusiness-ai.com' + route + '">'));
+        assert.doesNotMatch(content, /<meta[^>]+noindex/i);
+      }
+    }
     if (environment === 'preview') {
       assert.match(html, /<meta name="robots" content="noindex, nofollow">/);
+      for (const page of ['index.html', 'marketing.html', 'site/index.html', 'contact/index.html', 'pilot/index.html']) {
+        const content = readFileSync(join(dir, 'site/public', page), 'utf8');
+        assert.doesNotMatch(content, /href="https:\/\/app\.getbusiness-ai\.com\//);
+        if (appTarget) assert.match(content, /href="https:\/\/colzo-app-synthetic\.vercel\.app\//);
+        else if (page === 'index.html') assert.match(content, /data-colzo-app-path="\/customer\/account" aria-disabled="true"/);
+      }
       assert.equal(readFileSync(join(dir, 'site/public/robots.txt'), 'utf8'), 'User-agent: *\nDisallow: /\n');
-      for (const page of ['ai-receptionist/index.html', 'resources/ai-lead-capture-trades/index.html', 'pilot/index.html']) {
+      for (const page of ['ai-receptionist/index.html', 'resources/ai-lead-capture-trades/index.html', 'pilot/index.html', 'pricing/index.html']) {
         const content = readFileSync(join(dir, 'site/public', page), 'utf8');
         assert.match(content, /<meta name="robots" content="noindex, nofollow">/);
         assert.doesNotMatch(content, /content="index,follow/);
       }
     } else {
-      assert.doesNotMatch(html, /noindex/);
       assert.equal(readFileSync(join(dir, 'site/public/robots.txt'), 'utf8'), readFileSync('site/robots.txt', 'utf8'));
       assert.equal(readFileSync(join(dir, 'site/public/ai-receptionist/index.html'), 'utf8'), readFileSync('site/ai-receptionist/index.html', 'utf8'));
     }

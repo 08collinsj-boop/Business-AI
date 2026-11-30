@@ -18,16 +18,18 @@ if (siteProject && isVercelBuild) {
     'business-ai-icon.svg', 'business-ai-mark.webp', 'howto', 'media']) {
     await cp('site/' + item, out + '/site/' + item, { recursive: true });
   }
+  let appPreview;
   if (process.env.VERCEL_ENV === 'preview' && process.env.COLZO_APP_PREVIEW_URL) {
     const url = new URL(process.env.COLZO_APP_PREVIEW_URL);
     if (url.protocol !== 'https:' || !url.hostname.endsWith('.vercel.app') || url.hostname.startsWith('business-ai-site-') || url.username || url.password || url.port || url.pathname !== '/' || url.search || url.hash) throw new Error('Invalid Colzo app Preview target');
+    appPreview = url;
     const html = await readFile(out + '/site/index.html', 'utf8');
     await writeFile(out + '/site/index.html', html.replace('</head>', '<meta name="colzo-app-preview-url" content="' + url.href + '"></head>'));
   }
   // Preserve the standalone free-pilot interest deep link.
   await cp('site/pilot', out + '/pilot', { recursive: true });
   // Preserve legacy search and contact routes so a rebrand never breaks indexed links.
-  for (const route of ['about', 'contact', 'resources', 'ai-receptionist', 'ai-for-trades',
+  for (const route of ['about', 'contact', 'resources', 'pricing', 'ai-receptionist', 'ai-for-trades',
     'teesside', 'small-business-ai', 'ai-marketing', 'ai-marketing-small-business',
     'customer-enquiry-management', 'how-to-use']) {
     await cp('site/' + route, out + '/' + route, { recursive: true });
@@ -59,7 +61,16 @@ if (siteProject && isVercelBuild) {
         if (entry.isDirectory()) await preventIndexing(path);
         else if (entry.name.endsWith('.html')) {
           const html = await readFile(path, 'utf8');
-          await writeFile(path, html.replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi, '')
+          // Rewrite static app shortcuts as well as scripted ones. Preview
+          // navigation stays isolated even when JavaScript is disabled.
+          const previewHtml = html.replace(/<a\b[^>]*>/gi, tag => tag.replace(
+            /\s+href=(["'])https:\/\/app\.getbusiness-ai\.com(\/[^"']*)?\1/gi,
+            (_, quote, destination = '/') => {
+              const appPath = new URL('https://app.getbusiness-ai.com' + destination);
+              return appPreview ? ' href=' + quote + appPreview.origin + appPath.pathname + appPath.search + appPath.hash + quote
+                : ' aria-disabled="true"';
+            }));
+          await writeFile(path, previewHtml.replace(/<meta\b[^>]*name=["']robots["'][^>]*>/gi, '')
             .replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>'));
         }
       }

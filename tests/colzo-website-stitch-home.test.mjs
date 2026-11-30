@@ -5,15 +5,17 @@ import { JSDOM } from 'jsdom';
 
 const html = readFileSync('site/index.html','utf8');
 const doc = new JSDOM(html).window.document;
-const hero = doc.querySelector('#concept-hybrid');
+const hero = doc.querySelector('#product.studio-hero');
 
-test('homepage is the approved Enterprise and Cinematic hybrid, not an older editorial page',()=>{
+test('homepage has the approved Studio & Collection product stage and gallery',()=>{
   assert.ok(hero);
   assert.equal(doc.querySelectorAll('h1').length,1);
-  assert.match(doc.querySelector('h1')?.textContent||'',/Your business,\s*in flow\./);
-  assert.ok(doc.querySelector('.hybrid-product'), 'approved product stage');
-  assert.ok(doc.querySelector('.hybrid-floating'), 'approved floating cards');
-  assert.match(html,/data:image\/webp;base64,/, 'original illustration is embedded');
+  assert.match(doc.querySelector('h1')?.textContent||'',/Make room for\s*your real work\./);
+  assert.ok(hero.querySelector('.screen'), 'desktop workspace illustration');
+  assert.ok(hero.querySelector('.phone-detail'), 'phone workspace illustration');
+  assert.equal(doc.querySelectorAll('#explore [data-jump]').length, 3);
+  assert.ok(doc.querySelector('#experience button#approve'));
+  assert.ok(doc.querySelector('#experience button#dismiss'));
 });
 
 test('approved homepage keeps honest pilot CTA, fictional dashboard and human review',()=>{
@@ -40,7 +42,7 @@ test('former guides and all essential site and app routes remain accessible',()=
 
 test('responsive experience retains accessible controls and reduced-motion styles',()=>{
   assert.ok(doc.querySelector('meta[name="viewport"]'));
-  assert.match(html,/@media\(max-width:560px\)/);
+  assert.match(html,/@media\(max-width:59[09]px\)/);
   assert.match(html,/prefers-reduced-motion/);
   assert.match(html,/focus-visible/);
 });

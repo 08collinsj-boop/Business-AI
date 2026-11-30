@@ -1,15 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import { JSDOM } from 'jsdom';
 
 const source=readFileSync('site/index.html','utf8');
+const doc = new JSDOM(source).window.document;
 
-test('approved combined homepage and artwork are present',()=>{
- assert.match(source,/id="concept-hybrid"/);
- assert.match(source,/class="concept hybrid active"/);
- assert.match(source,/class="hybrid-product"/);
- assert.match(source,/class="hybrid-floating"/);
- assert.match(source,/data:image\/webp;base64,[A-Za-z0-9+/=]+/);
+test('approved Studio & Collection workspace illustration and gallery are present',()=>{
+ assert.ok(doc.querySelector('#product.studio-hero'));
+ assert.ok(doc.querySelector('#product .screen'));
+ assert.ok(doc.querySelector('#product .phone-detail'));
+ assert.equal(doc.querySelectorAll('#explore .gallery-item').length, 3);
  assert.doesNotMatch(source,/class="review-bar"|class="concept-button"/);
 });
 test('pilot and support links are real and no paid signup is introduced',()=>{
@@ -17,9 +18,14 @@ test('pilot and support links are real and no paid signup is introduced',()=>{
  assert.match(source,/does not convert automatically.*paid subscription/);
  assert.match(source,/data-colzo-app-link/);
 });
-test('fictional tabs are present and require no server writes',()=>{
- for(const key of ['enquiries','bookings','followups']) assert.match(source,new RegExp('data-tab="'+key+'"'));
- assert.match(source,/Fictional workspace/);
- assert.match(source,/Illustrative interface and fictional data/);
- assert.match(source,/const mock=/);
+test('fictional examples require no server writes',()=>{
+ const choices = [...doc.querySelectorAll('#experience .choices [data-example]')];
+ assert.deepEqual(choices.map(button => button.dataset.example), ['0', '1', '2']);
+ assert.deepEqual(choices.map(button => button.getAttribute('aria-pressed')), ['true', 'false', 'false']);
+ assert.match(doc.querySelector('#experience').textContent, /Fictional data · Simulated actions/);
+ const policy = doc.querySelector('meta[http-equiv="Content-Security-Policy"]').content;
+ assert.match(policy, /connect-src 'none'/);
+ assert.match(policy, /form-action 'none'/);
+ assert.equal(doc.querySelectorAll('form').length, 0);
+ assert.doesNotMatch(source, /\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\(/);
 });
