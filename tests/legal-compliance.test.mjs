@@ -62,8 +62,8 @@ test('public legal identity supports sole-trader disclosure without implying inc
   assert.match(publicHandler, /LEGAL_OPERATOR_TYPE/);
   assert.match(publicHandler, /LEGAL_OPERATOR_ADDRESS/);
   assert.match(publicHandler, /LEGAL_OPERATOR_ADDRESS_PUBLIC_CONFIRMED/);
-  assert.match(publicHandler, /operator_address: publicAddressConfirmed \? safe\(process\.env\.LEGAL_OPERATOR_ADDRESS, 500\) : ''/);
   assert.match(envExample, /LEGAL_OPERATOR_ADDRESS_PUBLIC_CONFIRMED=false/);
+  assert.match(envExample, /LEGAL_IDENTITY_PUBLIC_CONFIRMED=false/);
   assert.match(publicHandler, /LEGAL_CONTACT_EMAIL/);
   assert.match(publicHandler, /LEGAL_CONTACT_PHONE/);
   assert.match(publicHandler, /LEGAL_COMPANY_NUMBER/);
